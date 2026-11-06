@@ -24,7 +24,8 @@ static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
     (void)data;
     int client_fd;
     while ((client_fd = anet_accept(listen_fd)) != -1) {
-        if (ae_watch(loop, client_fd, read_client, NULL) == -1) close(client_fd);
+        if (ae_watch(loop, client_fd, read_client, NULL) == -1)
+            close(client_fd);
     }
 }
 

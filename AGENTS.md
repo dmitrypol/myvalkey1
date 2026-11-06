@@ -25,6 +25,9 @@ C Code Structure and Naming Guidelines
 • Everything not declared in the header is static. Expose nothing new in a
   header unless another module needs it.
 • Headers use #pragma once and compile on their own.
+• Keep source code, tests, and build scripts within 80 characters per line.
+  Wrap long expressions and calls without changing behavior. Keep this file
+  within the same limit.
 • Keep public function declarations in each header in the same order as their
   definitions in the corresponding .c file. The implementation determines the
   order; update the header whenever public functions are added or reordered.

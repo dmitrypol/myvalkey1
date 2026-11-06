@@ -21,8 +21,10 @@ int anet_tcp_server(int port, int backlog) {
     listen_address.sin_family = AF_INET;
     listen_address.sin_port = htons(port);
     listen_address.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse_address_enabled, sizeof(reuse_address_enabled)) == -1 ||
-        bind(fd, (struct sockaddr *)&listen_address, sizeof(listen_address)) == -1 ||
+    if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse_address_enabled,
+                   sizeof(reuse_address_enabled)) == -1 ||
+        bind(fd, (struct sockaddr *)&listen_address,
+             sizeof(listen_address)) == -1 ||
         listen(fd, backlog) == -1 || anet_set_nonblock(fd) == -1) {
         close(fd);
         return -1;

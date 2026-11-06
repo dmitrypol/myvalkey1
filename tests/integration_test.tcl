@@ -40,12 +40,15 @@ proc wait_for_server {} {
     global server_pid startup_timeout_ms
     set deadline [expr {[clock milliseconds] + $startup_timeout_ms}]
     while {[clock milliseconds] < $deadline} {
-        if {![process_exists $server_pid]} { abort_with_error "server exited during startup" }
+        if {![process_exists $server_pid]} {
+            abort_with_error "server exited during startup"
+        }
         set socket [try_connect]
         if {$socket ne ""} { return $socket }
         after 100
     }
-    abort_with_error "server did not accept connections within ${startup_timeout_ms}ms"
+    abort_with_error \
+        "server did not accept connections within ${startup_timeout_ms}ms"
 }
 
 # Read exactly $len bytes, failing if they don't arrive in time.
@@ -61,7 +64,9 @@ proc read_bytes {socket len} {
     set timer [after $reply_timeout_ms {set ::done timeout}]
     vwait ::done
     after cancel $timer
-    if {$::done eq "timeout"} { abort_with_error "no reply within ${reply_timeout_ms}ms" }
+    if {$::done eq "timeout"} {
+        abort_with_error "no reply within ${reply_timeout_ms}ms"
+    }
     return $::reply
 }
 
@@ -79,7 +84,9 @@ if {$socket ne ""} {
     abort_with_error "port $port is already in use"
 }
 
-if {![file executable $server_bin]} { abort_with_error "server binary $server_bin not found" }
+if {![file executable $server_bin]} {
+    abort_with_error "server binary $server_bin not found"
+}
 set server_pid [exec $server_bin >/dev/null 2>/dev/null &]
 
 set socket [wait_for_server]
@@ -90,7 +97,9 @@ set actual_reply [read_bytes $socket [string length $expected_reply]]
 close $socket
 
 if {$actual_reply ne $expected_reply} {
-    abort_with_error "expected [string map {\r \\r \n \\n} $expected_reply], got [string map {\r \\r \n \\n} $actual_reply]"
+    abort_with_error [format "expected %s, got %s" \
+        [string map {\r \\r \n \\n} $expected_reply] \
+        [string map {\r \\r \n \\n} $actual_reply]]
 }
 if {![process_exists $server_pid]} { abort_with_error "server died after PING" }
 
