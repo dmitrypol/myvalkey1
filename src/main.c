@@ -14,10 +14,10 @@ static void read_client(ae_loop *loop, int fd, void *data) {
     (void)loop;
     (void)data;
     char buf[SERVER_READ_BUF_BYTES];
-    ssize_t n = read(fd, buf, sizeof(buf));
-    if (n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)) return;
+    ssize_t bytes_read = read(fd, buf, sizeof(buf));
+    if (bytes_read == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)) return;
     static const char pong[] = "+PONG\r\n";
-    if (n <= 0 || write(fd, pong, sizeof(pong) - 1) == -1) close(fd);
+    if (bytes_read <= 0 || write(fd, pong, sizeof(pong) - 1) == -1) close(fd);
 }
 
 static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
