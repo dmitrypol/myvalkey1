@@ -10,14 +10,15 @@
 #define SERVER_BACKLOG 511
 #define SERVER_READ_BUF_BYTES 16384
 
-static void read_client(ae_loop *loop, int fd, void *data) {
+static void read_client(ae_loop *loop, int client_fd, void *data) {
     (void)loop;
     (void)data;
     char buf[SERVER_READ_BUF_BYTES];
-    ssize_t bytes_read = read(fd, buf, sizeof(buf));
+    ssize_t bytes_read = read(client_fd, buf, sizeof(buf));
     if (bytes_read == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)) return;
     static const char pong[] = "+PONG\r\n";
-    if (bytes_read <= 0 || write(fd, pong, sizeof(pong) - 1) == -1) close(fd);
+    if (bytes_read <= 0 || write(client_fd, pong, sizeof(pong) - 1) == -1)
+        close(client_fd);
 }
 
 static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
@@ -30,6 +31,7 @@ static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
 }
 
 int main(void) {
+    // ignore sigpipe so that if client drops connection server is trying to write to
     signal(SIGPIPE, SIG_IGN);
     ae_loop *loop = ae_create();
     int listen_fd = anet_tcp_server(SERVER_PORT, SERVER_BACKLOG);

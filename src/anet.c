@@ -12,6 +12,7 @@ int anet_set_nonblock(int fd) {
     return fcntl(fd, F_SETFL, status_flags | O_NONBLOCK);
 }
 
+// create listening socket on specified port, backlog is size of queue for connection attempts
 int anet_tcp_server(int port, int backlog) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     if (fd == -1) return -1;
