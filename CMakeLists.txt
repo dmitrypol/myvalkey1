@@ -4,7 +4,9 @@ project(myvalkey C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-add_executable(myvalkey-server src/main.c)
+# Build every .c file in src/. CONFIGURE_DEPENDS re-runs CMake when files are added or removed.
+file(GLOB SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.c)
+add_executable(myvalkey-server ${SOURCES})
 target_compile_options(myvalkey-server PRIVATE -Wall -Wextra -Werror)
 
 enable_testing()
