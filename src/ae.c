@@ -1,5 +1,6 @@
 #include "ae.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <sys/event.h>
 
@@ -46,8 +47,8 @@ int ae_watch(ae_loop *loop, int fd, ae_handler *handler, void *data) {
 
 void ae_run(ae_loop *loop) {
     struct kevent notifications[AE_MAX_EVENTS];
-    // infinite loop, all parts of for loop (init, check, update) are missing
-    for (;;) {
+    // Wait for notifications and dispatch them indefinitely.
+    while (true) {
         int notification_count = kevent(loop->kernel_q, NULL, 0, notifications, AE_MAX_EVENTS, NULL);
         for (int notification_index = 0; notification_index < notification_count; notification_index++) ae_dispatch(loop, &notifications[notification_index]);
     }
