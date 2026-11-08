@@ -72,8 +72,14 @@ C Code Structure and Naming Guidelines
   const.
 • Use size_t for sizes and fixed-width types for wire formats.
 • Document ownership in the header: who allocates and who frees.
-• Check every allocation and call. Clean up through one goto cleanup; path, in
-  reverse order.
+• Check every allocation and call.
+• Keep fallible operations sequential and explicit. Give each operation its own
+  if check; do not chain multiple calls with || or &&.
+• When failures need the same resource cleanup, use a single cleanup: label and
+  goto cleanup from each failed step. Release resources in reverse order.
+• Keep the success path top to bottom, with its return before cleanup.
+• Use descriptive helpers for meaningful tasks, rather than hiding a sequence
+  of operations inside a combined condition.
 
 # Testing
 

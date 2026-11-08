@@ -1,3 +1,5 @@
+// Event loop: watches file descriptors for readable data using
+// kqueue and calls their registered handlers.
 #include "ae.h"
 
 #include <stdbool.h>

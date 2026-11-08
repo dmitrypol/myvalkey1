@@ -31,16 +31,20 @@ static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
 }
 
 int main(void) {
-    // ignore sigpipe so that if client drops connection server is trying to write to
+    // ignore sigpipe if client drops connection server is writing
     signal(SIGPIPE, SIG_IGN);
     ae_loop *loop = ae_create();
     int listen_fd = anet_tcp_server(SERVER_PORT, SERVER_BACKLOG);
     if (loop == NULL || listen_fd == -1 ||
         ae_watch(loop, listen_fd, accept_clients, NULL) == -1) {
+        // add "startup" to whatever error is reported
         perror("startup");
+        // 1 means failure
         return 1;
         }
+    // startup completed
     printf("Listening on port %d\n", SERVER_PORT);
     ae_run(loop);
+    // this line will never execute as loop runs forever
     return 0;
 }
