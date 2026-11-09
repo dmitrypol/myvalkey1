@@ -9,7 +9,7 @@
 #include <unistd.h>
 
 // make socket nonblocking
-int anet_set_nonblock(int fd) {
+int anet_set_nonblocking(int fd) {
     // file control
     int status_flags = fcntl(fd, F_GETFL);
     if (status_flags == -1) return -1;
@@ -19,7 +19,7 @@ int anet_set_nonblock(int fd) {
 
 // create listening socket on specified port, backlog is size of how many
 // connections can wait in line
-int anet_tcp_server(int port, int backlog) {
+int anet_create_tcp_listener(int port, int backlog) {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     // socket creation failed
     if (fd == -1) return -1;
@@ -37,17 +37,17 @@ int anet_tcp_server(int port, int backlog) {
     if (bind(fd, (struct sockaddr *)&listen_address,
              sizeof(listen_address)) == -1) goto cleanup;
     if (listen(fd, backlog) == -1) goto cleanup;
-    if (anet_set_nonblock(fd) == -1) goto cleanup;
+    if (anet_set_nonblocking(fd) == -1) goto cleanup;
     return fd;
 cleanup:
     close(fd);
     return -1;
 }
 
-int anet_accept(int listen_fd) {
+int anet_accept_client(int listen_fd) {
     int fd = accept(listen_fd, NULL, NULL);
     if (fd == -1) return -1;
-    if (anet_set_nonblock(fd) == -1) {
+    if (anet_set_nonblocking(fd) == -1) {
         close(fd);
         return -1;
     }

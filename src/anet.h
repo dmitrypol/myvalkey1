@@ -1,5 +1,5 @@
 #pragma once
 
-int anet_set_nonblock(int fd);
-int anet_tcp_server(int port, int backlog);
-int anet_accept(int listen_fd);
+int anet_set_nonblocking(int fd);
+int anet_create_tcp_listener(int port, int backlog);
+int anet_accept_client(int listen_fd);

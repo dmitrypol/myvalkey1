@@ -24,8 +24,8 @@ static void read_client(ae_loop *loop, int client_fd, void *data) {
 static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
     (void)data;
     int client_fd;
-    while ((client_fd = anet_accept(listen_fd)) != -1) {
-        if (ae_watch(loop, client_fd, read_client, NULL) == -1)
+    while ((client_fd = anet_accept_client(listen_fd)) != -1) {
+        if (ae_register_read_handler(loop, client_fd, read_client, NULL) == -1)
             close(client_fd);
     }
 }
@@ -33,10 +33,10 @@ static void accept_clients(ae_loop *loop, int listen_fd, void *data) {
 int main(void) {
     // ignore sigpipe if client drops connection server is writing
     signal(SIGPIPE, SIG_IGN);
-    ae_loop *loop = ae_create();
-    int listen_fd = anet_tcp_server(SERVER_PORT, SERVER_BACKLOG);
+    ae_loop *loop = ae_create_loop();
+    int listen_fd = anet_create_tcp_listener(SERVER_PORT, SERVER_BACKLOG);
     if (loop == NULL || listen_fd == -1 ||
-        ae_watch(loop, listen_fd, accept_clients, NULL) == -1) {
+        ae_register_read_handler(loop, listen_fd, accept_clients, NULL) == -1) {
         // add "startup" to whatever error is reported
         perror("startup");
         // 1 means failure
@@ -44,7 +44,7 @@ int main(void) {
         }
     // startup completed
     printf("Listening on port %d\n", SERVER_PORT);
-    ae_run(loop);
+    ae_run_loop(loop);
     // this line will never execute as loop runs forever
     return 0;
 }

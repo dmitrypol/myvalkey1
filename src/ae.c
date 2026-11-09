@@ -20,14 +20,15 @@ struct ae_loop {
     ae_event events[AE_MAX_FDS];
 };
 
-static void ae_dispatch(ae_loop *loop, const struct kevent *notification) {
+static void ae_call_read_handler(ae_loop *loop,
+                                 const struct kevent *notification) {
     int fd = (int)notification->ident;
     ae_event *event_record = &loop->events[fd];
     if (event_record->handler != NULL)
         event_record->handler(loop, fd, event_record->data);
 }
 
-ae_loop *ae_create(void) {
+ae_loop *ae_create_loop(void) {
     ae_loop *loop = calloc(1, sizeof(*loop));
     if (loop == NULL) return NULL;
     loop->kernel_q = kqueue();
@@ -38,7 +39,8 @@ ae_loop *ae_create(void) {
     return loop;
 }
 
-int ae_watch(ae_loop *loop, int fd, ae_handler *handler, void *data) {
+int ae_register_read_handler(ae_loop *loop, int fd,
+                             ae_handler *handler, void *data) {
     if (fd < 0 || fd >= AE_MAX_FDS) return -1;
     struct kevent registration;
     EV_SET(&registration, fd, EVFILT_READ, EV_ADD, 0, 0, NULL);
@@ -49,7 +51,7 @@ int ae_watch(ae_loop *loop, int fd, ae_handler *handler, void *data) {
     return 0;
 }
 
-void ae_run(ae_loop *loop) {
+void ae_run_loop(ae_loop *loop) {
     struct kevent notifications[AE_MAX_EVENTS];
     // Wait for notifications and dispatch them indefinitely.
     while (true) {
@@ -57,6 +59,6 @@ void ae_run(ae_loop *loop) {
                                        notifications, AE_MAX_EVENTS, NULL);
         for (int notification_index = 0;
              notification_index < notification_count; notification_index++)
-            ae_dispatch(loop, &notifications[notification_index]);
+            ae_call_read_handler(loop, &notifications[notification_index]);
     }
 }
